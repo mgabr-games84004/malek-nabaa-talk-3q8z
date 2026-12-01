@@ -67,9 +67,9 @@ const fill=t=>t.replace(/\{name\}/g,nm());
 function norm(s){return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[؟?!.,،]/g," ").replace(/\s+/g," ").trim()}
 // audio
 const packs={};let player=new Audio(),talkTimer=null;
-const PARTS={"c": 8, "s": 5};
+const PARTS={"c": 13, "s": 8};
 async function loadScript(u){return new Promise((r,x)=>{const s=document.createElement("script");s.src=u;s.onload=r;s.onerror=x;document.head.appendChild(s)})}
-async function getPack(p){if(!packs[p])packs[p]=(async()=>{window.AB=window.AB||{};await Promise.all(Array.from({length:PARTS[p]},(_,i)=>loadScript(`ab_${p}_${i}.js`)));const bs=Array.from({length:PARTS[p]},(_,i)=>Uint8Array.from(atob(AB[p+"_"+i]),c=>c.charCodeAt(0)));const o=new Uint8Array(bs.reduce((a,b)=>a+b.length,0));let off=0;for(const b of bs){o.set(b,off);off+=b.length}return o.buffer})();return packs[p]}
+async function getPack(p){if(!packs[p])packs[p]=(async()=>{window.AB=window.AB||{};await Promise.all(Array.from({length:PARTS[p]},(_,i)=>loadScript(`q_${p}_${i}.js`)));const bs=Array.from({length:PARTS[p]},(_,i)=>Uint8Array.from(atob(AB[p+"_"+i]),c=>c.charCodeAt(0)));const o=new Uint8Array(bs.reduce((a,b)=>a+b.length,0));let off=0;for(const b of bs){o.set(b,off);off+=b.length}return o.buffer})();return packs[p]}
 let queue=[],playing=false,genId=0;
 function setTalk(c,on){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("talk",on&&t.dataset.c===c))}
 async function speak(spk,key,force){
