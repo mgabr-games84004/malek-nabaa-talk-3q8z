@@ -45,8 +45,8 @@ button.send{border:0;background:linear-gradient(135deg,#f5c45a,#e59a1f);border-r
 <div id="app">
 <header>
  <div class="who">
-  <button class="tab on" data-c="m"><img src="malek.jpg" alt="">مالك</button>
-  <button class="tab" data-c="n"><img src="nabaa.jpg" alt="">نبأ</button>
+  <button class="tab on" data-c="m"><img data-i="malek" alt="">مالك</button>
+  <button class="tab" data-c="n"><img data-i="nabaa" alt="">نبأ</button>
  </div>
  <button id="snd" title="الصوت">🔊</button>
 </header>
@@ -54,9 +54,10 @@ button.send{border:0;background:linear-gradient(135deg,#f5c45a,#e59a1f);border-r
 <div id="chips"></div>
 <form id="f" autocomplete="off"><input id="inp" placeholder="اكتب هنا..." enterkeyhint="send"><button class="send" type="submit">➤</button></form>
 </div>
+<script src="imgs.js"></script>
 <script src="data.js"></script>
 <script>
-const NAMES={m:"مالك",n:"نبأ"},IMG={m:"malek.jpg",n:"nabaa.jpg"};
+const NAMES={m:"مالك",n:"نبأ"},IMG={m:IMGS.malek,n:IMGS.nabaa};document.querySelectorAll("img[data-i]").forEach(i=>i.src=IMGS[i.dataset.i]);document.body.style.background="linear-gradient(rgba(20,10,40,.55),rgba(20,10,40,.78)),url("+IMGS.bg+") center/cover fixed";
 let cur="m",name=localStorage.getItem("kidname")||"",voiceOn=localStorage.getItem("voiceoff")!=="1";
 let state={story:null,ch:0,variant:null,riddle:null,rpsWait:false,lastIntro:false};
 const log=document.getElementById("log"),chips=document.getElementById("chips"),inp=document.getElementById("inp");
@@ -66,7 +67,9 @@ const fill=t=>t.replace(/\{name\}/g,nm());
 function norm(s){return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[؟?!.,،]/g," ").replace(/\s+/g," ").trim()}
 // audio
 const packs={};let player=new Audio(),talkTimer=null;
-async function getPack(p){if(!packs[p])packs[p]=fetch("a_"+p+".bin").then(r=>r.arrayBuffer());return packs[p]}
+const PARTS={"c": 8, "s": 5};
+async function loadScript(u){return new Promise((r,x)=>{const s=document.createElement("script");s.src=u;s.onload=r;s.onerror=x;document.head.appendChild(s)})}
+async function getPack(p){if(!packs[p])packs[p]=(async()=>{window.AB=window.AB||{};await Promise.all(Array.from({length:PARTS[p]},(_,i)=>loadScript(`ab_${p}_${i}.js`)));const bs=Array.from({length:PARTS[p]},(_,i)=>Uint8Array.from(atob(AB[p+"_"+i]),c=>c.charCodeAt(0)));const o=new Uint8Array(bs.reduce((a,b)=>a+b.length,0));let off=0;for(const b of bs){o.set(b,off);off+=b.length}return o.buffer})();return packs[p]}
 let queue=[],playing=false,genId=0;
 function setTalk(c,on){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("talk",on&&t.dataset.c===c))}
 async function speak(spk,key,force){
